@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
-  AppBar, Box, Button, Typography, Toolbar,
+  AppBar, Box, Button, Typography, Toolbar, Tooltip, IconButton,
   Grid, Card
 } from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
 
 const User = () => {
   const [jobRoles, setJobRoles] = useState([]);
@@ -34,7 +35,12 @@ const User = () => {
   useEffect(() => {
     const fetchJobRoles = async () => {
       try {
-        const response = await axios.get("http://localhost:5063/api/JobRoles");
+        const token = localStorage.getItem("token");
+        const response = await axios.get("http://localhost:5063/api/JobRoles", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
         console.log("Fetched job roles:", response);
         setJobRoles(response.data);
       } catch (error) {
@@ -46,11 +52,11 @@ const User = () => {
 
   return (
     <>
-      <AppBar position="static" style={{ backgroundColor: '#384949' }}>
+      <AppBar position="static" style={{ backgroundColor: '#154D71' }}>
         <Toolbar style={{ minHeight: 64, display: 'flex', justifyContent: 'space-between' }}>
           {/* Left section: Logo */}
           <Box display="flex" alignItems="center">
-            <div style={{ height: 60, display: 'flex', alignItems: 'center' }}>
+            <div style={{ height: 75, display: 'flex', alignItems: 'center' }}>
               <img
                 src="/joblogo.png"
                 alt="Job Logo"
@@ -67,13 +73,34 @@ const User = () => {
               JobFolio
             </Typography>
           </Box>
+          {/* Right side: Logout */}
+          <Tooltip title="Logout">
+            <IconButton
+              onClick={() => {
+                localStorage.removeItem("token");
+                window.location.href = "/login";
+              }}
+              sx={{
+                backgroundColor: '#8C1007',
+                color: 'white',
+                width: 48,
+                height: 48,
+                '&:hover': {
+                  backgroundColor: '#a32015',
+                }
+              }}
+            >
+              <LogoutIcon />
+            </IconButton>
+          </Tooltip>
+
         </Toolbar>
       </AppBar>
 
 
       <Box display="flex">
         {/* Left Sidebar */}
-        <Box height="calc(100vh - 64px)" width="250px" bgcolor="white" boxShadow={1} p={2} borderRadius={2} m={2}>
+        <Box height="calc(80vh - 64px)" width="250px" bgcolor="white" boxShadow={1} p={2} borderRadius={2} m={2}>
           <Typography variant="subtitle1" fontWeight="bold">Left Sidebar</Typography>
         </Box>
 

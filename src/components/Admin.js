@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { AppBar, Avatar, IconButton, Box, Typography, Toolbar, Tabs, Tab, Card, Grid, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
+import { AppBar, Avatar, Tooltip,IconButton, Box, Typography, Toolbar, Tabs, Tab, Card, Grid, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
 import axios from 'axios';
+import LogoutIcon from '@mui/icons-material/Logout';
 
 const Admin = () => {
     const [selectedTab, setSelectedTab] = useState(0);
@@ -55,7 +56,12 @@ const Admin = () => {
     useEffect(() => {
         const fetchJobRoles = async () => {
             try {
-                const response = await axios.get("http://localhost:5063/api/JobRoles");
+                const token = localStorage.getItem("token");
+                const response = await axios.get("http://localhost:5063/api/JobRoles", {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 setJobRoles(response.data);
             } catch (error) {
                 console.error("Failed to fetch job roles:", error);
@@ -74,7 +80,12 @@ const Admin = () => {
 
     const handleSubmit = async () => {
         try {
-            await axios.post('http://localhost:5063/api/JobRoles', newJob);
+            const token = localStorage.getItem("token");
+            await axios.post('http://localhost:5063/api/JobRoles', newJob, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
             setJobRoles(prev => [...prev, newJob]);
             handleClose();
         } catch (error) {
@@ -88,22 +99,26 @@ const Admin = () => {
         setEditOpen(true);
     };
 
-    // ✅ Close edit dialog
+
     const handleEditClose = () => {
         setEditOpen(false);
         setEditingJob(null);
     };
 
-    // ✅ Handle changes in edit form
+
     const handleEditChange = (e) => {
         const { name, value } = e.target;
         setEditingJob(prev => ({ ...prev, [name]: value }));
     };
 
-    // ✅ Submit edit changes to backend
     const handleEditSubmit = async () => {
         try {
-            await axios.put(`http://localhost:5063/api/JobRoles/${editingJob.id}`, editingJob);
+            const token = localStorage.getItem("token");
+            await axios.put(`http://localhost:5063/api/JobRoles/${editingJob.id}`, editingJob, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
             setJobRoles(prev => prev.map(job => job.id === editingJob.id ? editingJob : job));
             handleEditClose();
         } catch (error) {
@@ -112,20 +127,17 @@ const Admin = () => {
     };
     return (
         <Box>
-            <AppBar position="static" style={{ backgroundColor: '#384949' }}>
+            <AppBar position="static" style={{ backgroundColor: '#154D71' }}>
                 <Toolbar style={{ minHeight: 64, display: 'flex', justifyContent: 'space-between' }}>
                     <Box display="flex" alignItems="center" width="100%">
                         <Box style={{ height: 60, display: 'flex', alignItems: 'center' }}>
-                            <img
-                                src="/joblogo.png"
-                                alt="Job Logo"
-                                style={{
-                                    height: '100%',
-                                    transform: 'scale(1.5)',
-                                    transformOrigin: 'left center',
-                                    marginRight: 10,
-                                }}
-                            />
+                            <div style={{ height: 75, display: 'flex', alignItems: 'center' }}>
+                                <img
+                                    src="/joblogo.png"
+                                    alt="Job Logo"
+                                    style={{ height: '100%', transform: 'scale(1.5)', transformOrigin: 'left center', marginRight: 10 }}
+                                />
+                            </div>
                         </Box>
 
                         <Typography
@@ -158,6 +170,28 @@ const Admin = () => {
                             </IconButton>
                         </Box>
                     </Box>
+
+                  {/* Right side: Logout */}
+          <Tooltip title="Logout">
+            <IconButton
+              onClick={() => {
+                localStorage.removeItem("token");
+                window.location.href = "/login";
+              }}
+              sx={{
+                backgroundColor: '#8C1007',
+                color: 'white',
+                width: 48,
+                height: 48,
+                '&:hover': {
+                  backgroundColor: '#a32015',
+                }
+              }}
+            >
+              <LogoutIcon />
+            </IconButton>
+          </Tooltip>
+
                 </Toolbar>
 
                 <Tabs

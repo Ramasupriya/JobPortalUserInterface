@@ -1,13 +1,16 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppBar, Box, Toolbar } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
+import axios from "axios";
+import PrivateRoute from './PrivateRoute';
+
 
 const Login = () => {
-//     const [email, setEmail] = useState('');
-// const [password, setPassword] = useState('');
-
-
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
     const navigate = useNavigate();
+
     useEffect(() => {
         document.body.style.overflow = 'hidden';
         return () => {
@@ -15,15 +18,25 @@ const Login = () => {
         };
     }, []);
 
-//     const handleLogin = async () => {
-//   try {
-//     const res = await axios.post('http://localhost:5063/api/Auth/Login', { email, password });
-//     // Save token to localStorage/sessionStorage
-//     navigate('/Admin'); // or dashboard
-//   } catch (err) {
-//     alert('Login failed');
-//   }
-// };
+   const handleLogin = async () => {
+    try {
+      const response = await axios.post("http://localhost:5063/api/Auth/login", {
+        username,
+        password
+      });
+
+      const { token, role } = response.data;
+    localStorage.setItem("token", token);
+    localStorage.setItem("role", role);
+
+    if (role === "Admin") navigate("/admin");
+    else if (role === "User") navigate("/user");
+    else navigate("/");
+  } catch (error) {
+    console.error("Login failed:", error);
+    alert("Invalid credentials!");
+  }
+};
 
     return (
         <>
@@ -94,11 +107,12 @@ const Login = () => {
                 >
                     <h2 style={{ marginBottom: '1rem' }}>Login</h2>
 
-
                     <div style={{ position: 'relative', width: '100%' }}>
                         <input
                             type="email"
                             placeholder="Email"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
                             style={{
                                 width: '100%',
                                 padding: '10px',
@@ -109,7 +123,7 @@ const Login = () => {
                             }}
                         />
                         <img
-                            src="/emailicon.png" 
+                            src="/emailicon.png"
                             alt="User Icon"
                             style={{
                                 position: 'absolute',
@@ -128,6 +142,8 @@ const Login = () => {
                         <input
                             type="password"
                             placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             style={{
                                 width: '100%',
                                 padding: '10px',
@@ -138,7 +154,7 @@ const Login = () => {
                             }}
                         />
                         <img
-                            src="/passwordicon.png" // your Flaticon image path
+                            src="/passwordicon.png"
                             alt="User Icon"
                             style={{
                                 position: 'absolute',
@@ -153,9 +169,9 @@ const Login = () => {
                         />
                     </div>
 
-
                     <div style={{ position: 'relative', width: '100%' }}>
                         <button
+                            onClick={handleLogin}
                             style={{
                                 width: '100%',
                                 padding: '10px',
